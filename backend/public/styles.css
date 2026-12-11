@@ -395,8 +395,11 @@ button, input { font: inherit; color: inherit; }
 .switch[aria-checked="true"] { background: var(--primary-container); border-color: var(--primary); }
 .switch[aria-checked="true"] .switch-knob { transform: translateX(22px); background: var(--primary); }
 
-/* ---------- Desktop: navigation rail ---------- */
-@media (min-width: 700px) {
+/* ---------- Desktop: navigation rail ----------
+   Width alone is not enough: a phone in landscape is wide but short, and it
+   must keep the bottom navigation. Requiring height too keeps touch devices
+   in their mobile layout while real desktop windows get the rail. */
+@media (min-width: 700px) and (min-height: 600px) {
   .app { grid-template-columns: 240px 1fr; }
   .bottom-nav { display: none; }
 
