@@ -49,7 +49,7 @@ import com.universaldownloader.core.designsystem.SectionHeader
 import com.universaldownloader.core.designsystem.StatusPill
 
 @Composable
-fun HomeRoute(viewModel: HomeViewModel) {
+fun HomeRoute(viewModel: HomeViewModel, onDownloadQueued: () -> Unit = {}) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     HomeScreen(
@@ -58,7 +58,7 @@ fun HomeRoute(viewModel: HomeViewModel) {
         onPaste = { viewModel.onUrlChange(clipboard.getText()?.text.orEmpty()) },
         onClear = viewModel::clearUrl,
         onInspect = viewModel::inspectUrl,
-        onDownload = viewModel::download,
+        onDownload = { viewModel.download(onDownloadQueued) },
         onRetry = viewModel::inspectUrl,
     )
 }
@@ -176,16 +176,24 @@ private fun PreviewCard(state: HomeUiState, onDownload: () -> Unit = {}) {
                     StatusPill(state.metadataStatus.replace('_', ' '), Icons.Outlined.CheckCircle)
                 }
             Text("Available formats", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StatusPill(if (state.downloadAvailable) "Download available" else "Download unavailable", Icons.Outlined.Link)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatusPill(if (state.downloadAvailable) "Ready to download" else "Inspection only", Icons.Outlined.Link)
                 }
-                ActionButton(
-                    label = "Download selected",
-                    onClick = onDownload,
-                    enabled = state.downloadAvailable,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Text(state.message ?: "Download availability is determined by the platform capability response.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (state.downloadAvailable) {
+                    ActionButton(
+                        label = if (state.downloadId == null) "Add to Downloads" else "Added to Downloads",
+                        onClick = onDownload,
+                        enabled = state.downloadId == null,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(state.message ?: "The file will be checked and saved to your device.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    InfoCard(
+                        title = "This link can’t be downloaded here",
+                        message = "Downloads currently support direct MP4, WebM, or MOV links from approved hosts. You can still inspect this link, or try a direct media URL.",
+                        icon = Icons.Outlined.Link,
+                    )
+                }
             }
         }
     }

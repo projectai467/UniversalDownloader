@@ -88,7 +88,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun download() {
+    fun download(onQueued: () -> Unit = {}) {
         val current = mutableUiState.value
         val url = current.normalizedUrl ?: return
         if (!current.downloadAvailable) return
@@ -96,6 +96,7 @@ class HomeViewModel @Inject constructor(
             val format = current.selectedFormat ?: return@launch
             enqueueDownload(DownloadFormat(url, format.quality, format.mimeType, format.sizeBytes, format.quality)).onSuccess { id ->
                 mutableUiState.value = mutableUiState.value.copy(downloadId = id, message = "Added to Downloads. The transfer will start when the network is available.")
+                onQueued()
             }.onFailure { error ->
                 mutableUiState.value = mutableUiState.value.copy(message = error.message ?: "This media URL is not eligible for download.")
             }

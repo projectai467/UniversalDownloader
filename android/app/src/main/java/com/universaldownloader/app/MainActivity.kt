@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Home
@@ -112,10 +116,31 @@ private fun UniversalDownloaderApp() {
                             startDestination = "home",
                             modifier = Modifier.weight(1f),
                         ) {
-                            composable("home") { HomeRoute(viewModel = hiltViewModel()) }
-                            composable("downloads") { DownloadsScreen() }
-                            composable("library") { LibraryScreen() }
-                            composable("settings") {
+                            composable(
+                                route = "home",
+                                enterTransition = { fadeIn(tween(220)) },
+                                exitTransition = { fadeOut(tween(140)) },
+                            ) {
+                                HomeRoute(
+                                    viewModel = hiltViewModel(),
+                                    onDownloadQueued = { navigateTo("downloads") },
+                                )
+                            }
+                            composable(
+                                route = "downloads",
+                                enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(260)) + fadeIn(tween(220)) },
+                                exitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(220)) + fadeOut(tween(140)) },
+                            ) { DownloadsScreen() }
+                            composable(
+                                route = "library",
+                                enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(260)) + fadeIn(tween(220)) },
+                                exitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(220)) + fadeOut(tween(140)) },
+                            ) { LibraryScreen() }
+                            composable(
+                                route = "settings",
+                                enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(260)) + fadeIn(tween(220)) },
+                                exitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(220)) + fadeOut(tween(140)) },
+                            ) {
                                 SettingsScreen(darkMode = darkTheme, onDarkModeChange = { darkTheme = it })
                             }
                         }
