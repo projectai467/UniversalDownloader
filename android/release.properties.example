@@ -1,0 +1,8 @@
+# Never commit real values. CI receives these values from GitHub Actions secrets.
+versionCode=1
+versionName=1.0.0
+productionApiBaseUrl=https://api.your-domain.example/api/v1/
+releaseStoreFile=/absolute/path/to/universal-downloader-release.jks
+releaseStorePassword=provided-out-of-band
+releaseKeyAlias=universal-downloader
+releaseKeyPassword=provided-out-of-band
