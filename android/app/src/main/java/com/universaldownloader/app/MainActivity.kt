@@ -40,12 +40,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.hilt.navigation.compose.hiltViewModel
+import dagger.hilt.android.AndroidEntryPoint
 import com.universaldownloader.core.designsystem.UniversalDownloaderTheme
 import com.universaldownloader.feature.downloads.DownloadsScreen
 import com.universaldownloader.feature.home.HomeRoute
 import com.universaldownloader.feature.library.LibraryScreen
 import com.universaldownloader.feature.settings.SettingsScreen
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

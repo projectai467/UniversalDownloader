@@ -124,6 +124,36 @@ jobs:
           "$APKSIGNER" verify --verbose --print-certs out/UniversalDownloader.apk
           sha256sum out/UniversalDownloader.apk | tee out/UniversalDownloader.apk.sha256
 
+      - name: Run launcher startup smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          BUILD_TYPE: ${{ inputs.build_type }}
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            set -e
+            if [ "$BUILD_TYPE" = "debug" ]; then
+              package="com.universaldownloader.app.debug"
+            else
+              package="com.universaldownloader.app"
+            fi
+            adb install -r out/UniversalDownloader.apk
+            adb shell am force-stop "$package"
+            adb shell am start -W -n "$package/.MainActivity"
+            sleep 8
+            if ! adb shell pidof "$package" >/dev/null; then
+              echo "Launcher process exited unexpectedly"
+              adb logcat -d -t 400
+              exit 1
+            fi
+            if adb logcat -d -t 400 | grep -E "FATAL EXCEPTION|Process: $package"; then
+              echo "Fatal exception found in launcher log"
+              exit 1
+            fi
+            echo "Startup smoke test passed for $package"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
