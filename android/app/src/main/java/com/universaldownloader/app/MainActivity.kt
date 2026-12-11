@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -72,6 +73,7 @@ private val destinations = listOf(
 )
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun UniversalDownloaderApp() {
     var darkTheme by rememberSaveable { mutableStateOf(false) }
     UniversalDownloaderTheme(darkTheme = darkTheme) {
