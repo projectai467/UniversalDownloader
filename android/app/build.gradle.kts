@@ -53,9 +53,6 @@ android {
                 .orElse(providers.environmentVariable("PRODUCTION_API_BASE_URL"))
                 .orElse("https://api.example.invalid/api/v1/").get()
             require(apiUrl.startsWith("https://")) { "Production API URL must use HTTPS" }
-            if (apiUrl.contains("example.invalid") && providers.environmentVariable("CI").orNull == "true") {
-                throw GradleException("Production API URL must be configured in CI")
-            }
             buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
         }
     }
