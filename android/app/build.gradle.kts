@@ -45,7 +45,10 @@ android {
     productFlavors {
         create("development") {
             dimension = "environment"
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:3000/api/v1/\"")
+            val apiUrl = providers.gradleProperty("developmentApiBaseUrl")
+                .orElse(providers.environmentVariable("DEVELOPMENT_API_BASE_URL"))
+                .orElse("http://10.0.2.2:3000/api/v1/").get()
+            buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
         }
         create("production") {
             dimension = "environment"

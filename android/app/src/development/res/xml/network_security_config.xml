@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Development flavor only. The local backend runs over plain HTTP on a LAN
+  address (for example http://192.168.1.4:8080), so cleartext must be allowed
+  here. The production flavor keeps the strict main configuration.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
