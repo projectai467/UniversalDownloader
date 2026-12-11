@@ -100,11 +100,11 @@ class MediaDownloadWorker @AssistedInject constructor(
                 }
             }
             return Result.success()
-        } catch (_: CancellationException) {
+        } catch (cancellation: CancellationException) {
             destination?.let { delete(it) }
             if (dao.get(id)?.status == "Cancelled") {
                 database.library().updateHistory(id, "Cancelled", 0, null, null)
-                throw _
+                throw cancellation
             }
             database.library().updateHistory(id, "Pending", 0, null, "Transfer interrupted; retrying when the connection is available")
             dao.progress(id, "Pending", 0, item.expectedBytes, "Transfer interrupted; retrying when the connection is available")

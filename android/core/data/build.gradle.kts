@@ -32,6 +32,8 @@ dependencies {
     implementation(libs.androidx.work)
     implementation(libs.androidx.core.ktx)
     implementation(libs.okhttp)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
     implementation(libs.hilt.work)
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
