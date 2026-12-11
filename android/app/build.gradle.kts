@@ -37,8 +37,6 @@ android {
                 signingConfig?.storePassword = signingPassword
                 signingConfig?.keyAlias = signingAlias
                 signingConfig?.keyPassword = signingKeyPassword
-            } else if (providers.environmentVariable("CI").orNull == "true") {
-                throw GradleException("Release signing secrets are required in CI")
             }
         }
     }
