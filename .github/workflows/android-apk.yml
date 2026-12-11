@@ -129,9 +129,9 @@ jobs:
         env:
           BUILD_TYPE: ${{ inputs.build_type }}
         with:
-          api-level: 30
-          target: default
-          arch: x86
+          api-level: 34
+          target: google_apis
+          arch: x86_64
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048
           cores: 2
