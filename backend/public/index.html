@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Universal Downloader</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="rail" aria-label="Primary">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">↓</span>
+        <span class="brand-name">Universal Downloader</span>
+      </div>
+      <nav class="rail-nav" id="rail-nav">
+        <button class="nav-item is-active" data-route="home" type="button">
+          <span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Home</span>
+        </button>
+        <button class="nav-item" data-route="downloads" type="button">
+          <span class="nav-icon" aria-hidden="true">⇩</span><span class="nav-label">Downloads</span>
+        </button>
+        <button class="nav-item" data-route="library" type="button">
+          <span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Library</span>
+        </button>
+        <button class="nav-item" data-route="settings" type="button">
+          <span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Settings</span>
+        </button>
+      </nav>
+      <p class="rail-foot" id="api-status">API: checking…</p>
+    </aside>
+
+    <main class="content">
+      <!-- HOME -->
+      <section class="view is-active" id="view-home" aria-labelledby="home-title">
+        <header class="view-head">
+          <h1 id="home-title">Download anything, simply.</h1>
+          <p>Paste a link to inspect it. Only explicitly approved direct media sources can be downloaded.</p>
+        </header>
+
+        <div class="card url-card">
+          <label class="field-label" for="url-input">Video or media URL</label>
+          <div class="url-row">
+            <span class="field-icon" aria-hidden="true">🔗</span>
+            <input id="url-input" type="url" inputmode="url" autocomplete="off"
+                   placeholder="https://example.com/video" spellcheck="false">
+            <button class="icon-btn" id="btn-clear" type="button" aria-label="Clear URL" hidden>✕</button>
+          </div>
+          <div class="url-actions">
+            <button class="btn btn-ghost" id="btn-paste" type="button">Paste</button>
+            <button class="btn btn-primary" id="btn-inspect" type="button">Inspect link</button>
+          </div>
+        </div>
+
+        <div id="home-status" class="status-line" role="status" aria-live="polite"></div>
+
+        <!-- Idle: recent -->
+        <div id="home-idle">
+          <h2 class="section-title">Recent</h2>
+          <div id="recent-list" class="list"></div>
+          <div class="empty" id="recent-empty">
+            <span class="empty-icon" aria-hidden="true">⇩</span>
+            <p class="empty-title">Nothing here yet</p>
+            <p class="empty-text">Approved direct media downloads will appear here.</p>
+          </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="home-loading" hidden>
+          <div class="skeleton sk-lg"></div>
+          <div class="skeleton sk-md"></div>
+          <div class="skeleton sk-sm"></div>
+        </div>
+
+        <!-- Error -->
+        <div id="home-error" hidden>
+          <div class="card card-error">
+            <p class="card-error-title">We couldn't inspect that link</p>
+            <p class="card-error-text" id="error-message">Check the URL and try again.</p>
+          </div>
+          <button class="btn btn-primary btn-block" id="btn-retry" type="button">Try again</button>
+        </div>
+
+        <!-- Preview -->
+        <div id="home-preview" hidden>
+          <div class="card preview-card">
+            <div class="preview-head">
+              <div class="preview-thumb" id="preview-thumb" aria-hidden="true">▶</div>
+              <div class="preview-meta">
+                <p class="preview-title" id="preview-title">Media preview</p>
+                <p class="preview-sub" id="preview-platform">—</p>
+              </div>
+              <span class="pill" id="preview-status">Valid</span>
+            </div>
+            <dl class="kv">
+              <dt>Normalized URL</dt><dd class="mono" id="preview-url">—</dd>
+              <dt>Duration</dt><dd id="preview-duration">—</dd>
+              <dt>Metadata</dt><dd id="preview-metadata">—</dd>
+            </dl>
+            <div class="cap-row" id="preview-caps"></div>
+            <h3 class="sub-title">Formats</h3>
+            <div class="table-wrap">
+              <table class="table" id="preview-formats">
+                <thead><tr><th>Quality</th><th>Container</th><th>Type</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="preview-actions">
+              <button class="btn btn-primary" id="btn-download" type="button">Download</button>
+              <button class="btn btn-ghost" id="btn-save" type="button">Save to library</button>
+            </div>
+            <p class="note" id="preview-note"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOWNLOADS -->
+      <section class="view" id="view-downloads" aria-labelledby="downloads-title" hidden>
+        <header class="view-head">
+          <h1 id="downloads-title">Downloads</h1>
+          <p>Transfers are validated, queued, and saved to your device.</p>
+        </header>
+        <div class="row-end">
+          <button class="btn btn-ghost" id="btn-clear-history" type="button">Clear history</button>
+        </div>
+        <div id="downloads-list" class="list"></div>
+        <div class="empty" id="downloads-empty">
+          <span class="empty-icon" aria-hidden="true">⇩</span>
+          <p class="empty-title">Nothing here yet</p>
+          <p class="empty-text">Approved direct media downloads will appear here.</p>
+        </div>
+        <p class="note">Pause and resume are not advertised; this engine supports cancellation and retry from the beginning. History is stored in this browser only.</p>
+      </section>
+
+      <!-- LIBRARY -->
+      <section class="view" id="view-library" aria-labelledby="library-title" hidden>
+        <header class="view-head">
+          <h1 id="library-title">Library</h1>
+          <p>Media you saved from inspections, kept on this device.</p>
+        </header>
+        <div id="library-list" class="list"></div>
+        <div class="empty" id="library-empty">
+          <span class="empty-icon" aria-hidden="true">▶</span>
+          <p class="empty-title">Your library is empty</p>
+          <p class="empty-text">Save an inspected link from Home to keep it here.</p>
+        </div>
+        <p class="note">Stored in this browser only; clearing site data removes it.</p>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings" aria-labelledby="settings-title" hidden>
+        <header class="view-head">
+          <h1 id="settings-title">Settings</h1>
+          <p>Preferences for this browser session.</p>
+        </header>
+
+        <div class="card setting-card">
+          <div class="setting-row">
+            <div>
+              <p class="setting-label">Dark mode</p>
+              <p class="setting-hint">Follows the device light preference by default.</p>
+            </div>
+            <button class="switch" id="toggle-dark" role="switch" aria-checked="false" type="button">
+              <span class="switch-knob"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card setting-card">
+          <div class="setting-row">
+            <div>
+              <p class="setting-label">API endpoint</p>
+              <p class="setting-hint mono" id="settings-api">—</p>
+            </div>
+            <span class="pill" id="settings-api-status">—</span>
+          </div>
+        </div>
+
+        <div class="card setting-card">
+          <div class="setting-row">
+            <div>
+              <p class="setting-label">Clear browser data</p>
+              <p class="setting-hint">Removes downloads, library, and preferences stored here.</p>
+            </div>
+            <button class="btn btn-danger" id="btn-clear-all" type="button">Clear</button>
+          </div>
+        </div>
+
+        <p class="note">This web version mirrors the Android app screens. Platform downloads and device MediaStore integration run in the APK only.</p>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Primary">
+      <button class="nav-item is-active" data-route="home" type="button">
+        <span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Home</span>
+      </button>
+      <button class="nav-item" data-route="downloads" type="button">
+        <span class="nav-icon" aria-hidden="true">⇩</span><span class="nav-label">Downloads</span>
+      </button>
+      <button class="nav-item" data-route="library" type="button">
+        <span class="nav-icon" aria-hidden="true">▶</span><span class="nav-label">Library</span>
+      </button>
+      <button class="nav-item" data-route="settings" type="button">
+        <span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Settings</span>
+      </button>
+    </nav>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
