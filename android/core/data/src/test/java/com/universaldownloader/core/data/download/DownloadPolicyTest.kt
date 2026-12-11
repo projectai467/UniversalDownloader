@@ -10,7 +10,7 @@ class DownloadPolicyTest {
     private val policy = DownloadPolicy(setOf("media.example.test"), maxBytes = 1_000)
 
     @Test fun acceptsOnlyExactHttpsHost() {
-        assertTrue(policy.validateUrl("https://media.example.test/video.mp4?token=legal").isHttps)
+        assertTrue(policy.validateUrl("https://media.example.test/video.mp4?token=legal").startsWith("https://"))
         assertThrows(DownloadRejected::class.java) { policy.validateUrl("http://media.example.test/video.mp4") }
         assertThrows(DownloadRejected::class.java) { policy.validateUrl("https://evil-media.example.test/video.mp4") }
         assertThrows(DownloadRejected::class.java) { policy.validateUrl("https://media.example.test:8444/video.mp4") }

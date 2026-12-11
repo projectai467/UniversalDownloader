@@ -58,7 +58,7 @@ class MediaDownloadWorker @AssistedInject constructor(
             val response = client.newCall(Request.Builder().url(url).header("Accept", "video/*").build()).execute()
             response.use { result ->
                 if (!result.isSuccessful) throw DownloadRejected("Media server returned HTTP ${result.code}")
-                val mime = policy.validateMime(result.header("Content-Type"))
+                val mime = policy.validateMime(result.headers["Content-Type"])
                 if (mime != item.mimeType) throw DownloadRejected("Media type changed after inspection")
                 val body = result.body ?: throw IOException("Media response did not include a body")
                 val expected = body.contentLength().takeIf { it >= 0 }

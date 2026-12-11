@@ -1,9 +1,10 @@
 package com.universaldownloader.core.data.download
 
 import okhttp3.Dns
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import java.net.InetAddress
 import java.io.IOException
+import java.net.InetAddress
+import java.net.MalformedURLException
+import java.net.URL
 
 class DownloadRejected(message: String) : IOException(message)
 
@@ -12,15 +13,16 @@ class DownloadPolicy(
     private val hosts: Set<String>,
     val maxBytes: Long = 512L * 1024 * 1024,
 ) {
-    fun validateUrl(value: String): HttpUrl {
-        val url = try { value.toHttpUrl() } catch (_: IllegalArgumentException) {
+    fun validateUrl(value: String): String {
+        val url = try { URL(value) } catch (_: MalformedURLException) {
             throw DownloadRejected("Invalid media URL")
         }
-        if (!url.isHttps || url.port != 443 || url.username.isNotEmpty() || url.password.isNotEmpty() ||
-            url.host !in hosts || url.fragment != null) {
+        val host = url.host.lowercase()
+        if (url.protocol.lowercase() != "https" || url.port != -1 ||
+            url.userInfo != null || host !in hosts || url.ref != null) {
             throw DownloadRejected("Media host or URL is not allowed")
         }
-        return url
+        return value
     }
 
     fun validateMime(value: String?): String {
@@ -48,7 +50,8 @@ class DownloadPolicy(
 
     fun fileName(url: String, mime: String): String {
         val extension = when (validateMime(mime)) { "video/webm" -> "webm"; "video/quicktime" -> "mov"; else -> "mp4" }
-        val base = validateUrl(url).pathSegments.lastOrNull().orEmpty().substringBeforeLast('.', "video")
+        val path = URL(validateUrl(url)).path.orEmpty()
+        val base = path.substringAfterLast('/').substringBeforeLast('.', "video")
             .replace(Regex("[^A-Za-z0-9_-]"), "_").take(64).trim('_').ifBlank { "video" }
         return "$base.$extension"
     }
