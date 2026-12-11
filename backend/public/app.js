@@ -28,6 +28,20 @@ const state = {
   library: store.get("library", []),
 };
 
+/* ---------- Layout mode ----------
+   A phone is a phone in both orientations. The shortest side decides, so a
+   landscape phone (wide but short) keeps the bottom navigation while a real
+   desktop window gets the rail. Touch detection is unreliable across
+   browsers, so it plays no part here. */
+function applyLayout() {
+  const shortest = Math.min(window.innerWidth, window.innerHeight);
+  document.documentElement.dataset.layout = shortest < 700 ? "mobile" : "desktop";
+}
+
+applyLayout();
+addEventListener("resize", applyLayout);
+addEventListener("orientationchange", applyLayout);
+
 /* ---------- Navigation ---------- */
 function navigate(route) {
   state.route = route;

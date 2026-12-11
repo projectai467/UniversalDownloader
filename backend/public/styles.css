@@ -396,57 +396,55 @@ button, input { font: inherit; color: inherit; }
 .switch[aria-checked="true"] .switch-knob { transform: translateX(22px); background: var(--primary); }
 
 /* ---------- Desktop: navigation rail ----------
-   Width alone is not enough: a phone in landscape is wide but short, and it
-   must keep the bottom navigation. Requiring height too keeps touch devices
-   in their mobile layout while real desktop windows get the rail. */
-@media (min-width: 700px) and (min-height: 600px) {
-  .app { grid-template-columns: 240px 1fr; }
-  .bottom-nav { display: none; }
+   The layout is chosen in app.js and written to <html data-layout>. Width
+   alone was not enough: a phone in landscape is wide but must keep the
+   bottom navigation, and browsers disagree about pointer media queries. */
+html[data-layout="desktop"] .app { grid-template-columns: 240px 1fr; }
+html[data-layout="desktop"] .bottom-nav { display: none; }
 
-  .rail {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 24px 16px;
-    background: var(--surface);
-    border-right: 1px solid var(--outline);
-    position: sticky;
-    top: 0;
-    height: 100dvh;
-  }
-
-  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 20px; }
-
-  .brand-mark {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var(--primary);
-    color: var(--on-primary);
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 18px;
-  }
-
-  .brand-name { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
-
-  .rail-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
-
-  .rail .nav-item {
-    flex-direction: row;
-    gap: 12px;
-    font-size: 15px;
-    padding: 12px 14px;
-    text-align: left;
-  }
-
-  .rail .nav-icon { font-size: 17px; width: 22px; text-align: center; }
-
-  .rail-foot { margin: 0; font-size: 12px; color: var(--text-2); padding: 8px; }
-
-  .content { padding: 40px 40px 60px; }
+html[data-layout="desktop"] .rail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 16px;
+  background: var(--surface);
+  border-right: 1px solid var(--outline);
+  position: sticky;
+  top: 0;
+  height: 100dvh;
 }
+
+html[data-layout="desktop"] .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 20px; }
+
+html[data-layout="desktop"] .brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: var(--on-primary);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+html[data-layout="desktop"] .brand-name { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
+
+html[data-layout="desktop"] .rail-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+html[data-layout="desktop"] .rail .nav-item {
+  flex-direction: row;
+  gap: 12px;
+  font-size: 15px;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+html[data-layout="desktop"] .rail .nav-icon { font-size: 17px; width: 22px; text-align: center; }
+
+html[data-layout="desktop"] .rail-foot { margin: 0; font-size: 12px; color: var(--text-2); padding: 8px; }
+
+html[data-layout="desktop"] .content { padding: 40px 40px 60px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
