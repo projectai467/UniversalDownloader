@@ -9,7 +9,41 @@ permissions:
   contents: read
 
 jobs:
+  # The production release needs a real HTTPS backend plus signing secrets. When
+  # they are absent (for example on a tag created for a development build), the
+  # release job is skipped with a notice instead of failing the run.
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          PRODUCTION_API_BASE_URL: ${{ secrets.PRODUCTION_API_BASE_URL }}
+        run: |
+          missing=""
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD PRODUCTION_API_BASE_URL; do
+            eval "value=\${$name}"
+            if [ -z "$value" ]; then missing="$missing $name"; fi
+          done
+          case "$PRODUCTION_API_BASE_URL" in
+            ""|https://*) ;;
+            *) echo "::error::PRODUCTION_API_BASE_URL must use HTTPS"; echo "ready=false" >> "$GITHUB_OUTPUT"; exit 1 ;;
+          esac
+          if [ -n "$missing" ]; then
+            echo "::notice::Production release skipped; unset secrets:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
   release:
+    needs: preflight
+    if: needs.preflight.outputs.ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -27,9 +61,6 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
-
-      - name: Install Android SDK packages
-        run: sdkmanager --list_installed
 
       - name: Make Gradle executable
         working-directory: android
@@ -53,10 +84,6 @@ jobs:
           test -n "$RELEASE_KEY_ALIAS"
           test -n "$RELEASE_KEY_PASSWORD"
           test -n "$PRODUCTION_API_BASE_URL"
-          case "$PRODUCTION_API_BASE_URL" in
-            https://*) ;;
-            *) echo "PRODUCTION_API_BASE_URL must use HTTPS"; exit 1 ;;
-          esac
 
       - name: Run backend checks
         working-directory: backend
@@ -88,7 +115,7 @@ jobs:
             2>&1 | tee ../android-release-build.log
 
       - name: Rename release APK
-        run: cp android/app/build/outputs/apk/release/app-production-release.apk UniversalDownloader-release.apk
+        run: cp android/app/build/outputs/apk/production/release/app-production-release.apk UniversalDownloader-release.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
