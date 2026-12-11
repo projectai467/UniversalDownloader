@@ -53,7 +53,8 @@ fun DownloadsScreen(viewModel: DownloadsViewModel = hiltViewModel()) {
 
 @Composable
 private fun DownloadRow(item: DownloadItem, onCancel: (String) -> Unit, onRetry: (String) -> Unit) {
-    val progress = if (item.totalBytes != null && item.totalBytes > 0) item.downloadedBytes.toFloat() / item.totalBytes else 0f
+    val totalBytes = item.totalBytes
+    val progress = if (totalBytes != null && totalBytes > 0) item.downloadedBytes.toFloat() / totalBytes else 0f
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), shape = MaterialTheme.shapes.large) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
