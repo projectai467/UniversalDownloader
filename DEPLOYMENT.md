@@ -1,5 +1,20 @@
 # Deployment Guide
 
+## Local development backend
+
+The installable APK points at a backend URL you choose. To serve one from the
+phone or a computer on the same Wi-Fi network:
+
+```bash
+cd backend
+cp .env.example .env          # then set DIRECT_VIDEO_DOMAINS
+nohup npm run dev > backend.log 2>&1 &
+```
+
+`DIRECT_VIDEO_DOMAINS` must list the same HTTPS hosts you pass as
+`download_allowed_hosts` when building the APK, otherwise inspection reports the
+link as not downloadable. The web client is served from the same origin at `/`.
+
 ## Backend production
 
 1. Provision a server with Node.js 22 or later.
