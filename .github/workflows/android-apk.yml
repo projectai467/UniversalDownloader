@@ -7,10 +7,14 @@ on:
         description: "Backend base URL the APK should call (must end with /api/v1/)"
         required: true
         default: "http://192.168.1.4:8080/api/v1/"
+      download_allowed_hosts:
+        description: "Comma-separated HTTPS hosts the app may download from (empty = downloads disabled)"
+        required: false
+        default: "test-videos.co.uk,media.w3.org"
       build_type:
-        description: "debug = installable test build, release = signed production build"
+        description: "debug = test build, release = signed build that upgrades in place"
         required: true
-        default: "debug"
+        default: "release"
         type: choice
         options: ["debug", "release"]
 
@@ -41,9 +45,10 @@ jobs:
         working-directory: android
         run: chmod +x ./gradlew
 
-      - name: Validate backend URL
+      - name: Validate inputs
         env:
           API_BASE_URL: ${{ inputs.api_base_url }}
+          ALLOWED_HOSTS: ${{ inputs.download_allowed_hosts }}
         run: |
           test -n "$API_BASE_URL" || { echo "api_base_url is required"; exit 1; }
           case "$API_BASE_URL" in
@@ -54,7 +59,21 @@ jobs:
             */api/v1/) ;;
             *) echo "api_base_url must end with /api/v1/"; exit 1 ;;
           esac
+          case "$ALLOWED_HOSTS" in
+            *[!A-Za-z0-9.,-]*) echo "download_allowed_hosts must be comma-separated DNS names"; exit 1 ;;
+          esac
           echo "Building against $API_BASE_URL"
+          echo "Download hosts: ${ALLOWED_HOSTS:-<none>}"
+
+      - name: Decode release keystore
+        if: inputs.build_type == 'release'
+        working-directory: android
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$RELEASE_KEYSTORE_BASE64" || { echo "RELEASE_KEYSTORE_BASE64 secret is missing"; exit 1; }
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > universal-downloader-release.jks
+          test -s universal-downloader-release.jks
 
       - name: Build debug APK
         if: inputs.build_type == 'debug'
@@ -62,7 +81,7 @@ jobs:
         run: |
           ./gradlew --stacktrace :app:assembleDevelopmentDebug \
             -PdevelopmentApiBaseUrl="${{ inputs.api_base_url }}" \
-            -PdownloadAllowedHosts=""
+            -PdownloadAllowedHosts="${{ inputs.download_allowed_hosts }}"
 
       - name: Build signed release APK
         if: inputs.build_type == 'release'
@@ -71,19 +90,19 @@ jobs:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
-          test -n "$RELEASE_KEYSTORE_BASE64" || { echo "RELEASE_KEYSTORE_BASE64 secret is missing"; exit 1; }
-          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > universal-downloader-release.jks
+          test -n "$RELEASE_STORE_PASSWORD" || { echo "RELEASE_STORE_PASSWORD secret is missing"; exit 1; }
+          test -n "$RELEASE_KEY_ALIAS" || { echo "RELEASE_KEY_ALIAS secret is missing"; exit 1; }
+          test -n "$RELEASE_KEY_PASSWORD" || { echo "RELEASE_KEY_PASSWORD secret is missing"; exit 1; }
           ./gradlew --stacktrace :app:assembleDevelopmentRelease \
             -PdevelopmentApiBaseUrl="${{ inputs.api_base_url }}" \
-            -PdownloadAllowedHosts="" \
+            -PdownloadAllowedHosts="${{ inputs.download_allowed_hosts }}" \
             -PreleaseStoreFile="$PWD/universal-downloader-release.jks" \
             -PreleaseStorePassword="$RELEASE_STORE_PASSWORD" \
             -PreleaseKeyAlias="$RELEASE_KEY_ALIAS" \
             -PreleaseKeyPassword="$RELEASE_KEY_PASSWORD"
 
-      - name: Collect APK
+      - name: Collect and verify APK
         run: |
           set -e
           mkdir -p out
@@ -92,6 +111,7 @@ jobs:
           echo "APK: $found"
           cp "$found" out/UniversalDownloader.apk
           ls -lh out/UniversalDownloader.apk
+          apksigner verify --verbose --print-certs out/UniversalDownloader.apk | head -20
           sha256sum out/UniversalDownloader.apk | tee out/UniversalDownloader.apk.sha256
 
       - name: Upload APK artifact
