@@ -35,6 +35,22 @@ npm run dev
 
 The versioned health endpoint is available at `http://localhost:3000/api/v1/health`.
 
+## Install the Android app
+
+The signed APK is attached to the GitHub release:
+
+```text
+https://github.com/projectai467/UniversalDownloader/releases/latest
+```
+
+Open that page on the phone and download `UniversalDownloader-release.apk`, or
+build one from Actions → **Android APK** → Run workflow. The `api_base_url`
+input is baked into the APK, and `download_allowed_hosts` decides which HTTPS
+hosts the download engine will accept.
+
+The development flavor permits cleartext HTTP so the APK can reach a backend on
+the local network. The production flavor keeps HTTPS-only networking.
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
