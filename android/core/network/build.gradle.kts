@@ -13,15 +13,9 @@ android {
     buildTypes {
         debug {
             buildConfigField("Boolean", "ENABLE_HTTP_LOGGING", "true")
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:3000/api/v1/\"")
         }
         release {
             buildConfigField("Boolean", "ENABLE_HTTP_LOGGING", "false")
-            val apiUrl = providers.gradleProperty("productionApiBaseUrl")
-                .orElse(providers.environmentVariable("PRODUCTION_API_BASE_URL"))
-                .orElse("https://api.example.invalid/api/v1/").get()
-            require(apiUrl.startsWith("https://")) { "Production API URL must use HTTPS" }
-            buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
         }
     }
     compileOptions {

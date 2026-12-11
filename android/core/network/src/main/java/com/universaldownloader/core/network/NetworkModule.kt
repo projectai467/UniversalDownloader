@@ -39,11 +39,6 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    @Named("apiBaseUrl")
-    fun provideApiBaseUrl(): String = BuildConfig.API_BASE_URL
-
-    @Provides
-    @Singleton
     fun provideRetrofit(
         client: OkHttpClient,
         @Named("apiBaseUrl") baseUrl: String,
