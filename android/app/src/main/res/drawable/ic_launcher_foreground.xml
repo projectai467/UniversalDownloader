@@ -3,7 +3,9 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#1D4ED8" android:pathData="M12,12h84v84h-84z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M54,26v35M39,48l15,15 15,-15M31,76h46v6h-46z" />
+    <!-- Universal Downloader mark: tray, download arrow, and success spark. -->
+    <path android:fillColor="#2149C0" android:pathData="M18,8h72c5.52,0 10,4.48 10,10v72c0,5.52 -4.48,10 -10,10H18C12.48,100 8,95.52 8,90V18C8,12.48 12.48,8 18,8z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M49,23h10v35l10,-10 7,7 -22,22 -22,-22 7,-7 10,10z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M27,78h54v8H27z" />
+    <path android:fillColor="#7EE0A8" android:pathData="M81,22l2.5,7.5L91,32l-7.5,2.5L81,42l-2.5,-7.5L71,32l7.5,-2.5z" />
 </vector>
-

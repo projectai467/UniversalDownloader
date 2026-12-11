@@ -129,9 +129,14 @@ jobs:
         env:
           BUILD_TYPE: ${{ inputs.build_type }}
         with:
-          api-level: 35
-          arch: x86_64
+          api-level: 30
+          target: default
+          arch: x86
           profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048
+          cores: 2
+          disable-animations: true
+          emulator-boot-timeout: 600
           script: |
             set -e
             if [ "$BUILD_TYPE" = "debug" ]; then

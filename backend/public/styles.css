@@ -428,6 +428,9 @@ html[data-layout="desktop"] .brand-mark {
   font-size: 18px;
 }
 
+html[data-layout="desktop"] .brand-mark svg { width: 24px; height: 24px; fill: currentColor; }
+html[data-layout="desktop"] .brand-mark .brand-spark { fill: #7ee0a8; }
+
 html[data-layout="desktop"] .brand-name { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
 
 html[data-layout="desktop"] .rail-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
