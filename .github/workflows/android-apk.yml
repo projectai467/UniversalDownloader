@@ -103,15 +103,25 @@ jobs:
             -PreleaseKeyPassword="$RELEASE_KEY_PASSWORD"
 
       - name: Collect and verify APK
+        env:
+          BUILD_TYPE: ${{ inputs.build_type }}
         run: |
-          set -e
+          set -euo pipefail
           mkdir -p out
-          found=$(find android/app/build/outputs/apk -name "*.apk" | head -1)
-          test -n "$found" || { echo "No APK produced"; find android/app/build/outputs -type f | head -50; exit 1; }
+          case "$BUILD_TYPE" in
+            debug)   pattern="app-development-debug.apk" ;;
+            release) pattern="app-development-release.apk" ;;
+            *) echo "Unknown build_type $BUILD_TYPE"; exit 1 ;;
+          esac
+          found=$(find android/app/build/outputs/apk -name "$pattern" | head -1)
+          test -n "$found" || { echo "No $pattern produced"; find android/app/build/outputs -type f | head -50; exit 1; }
           echo "APK: $found"
           cp "$found" out/UniversalDownloader.apk
           ls -lh out/UniversalDownloader.apk
-          apksigner verify --verbose --print-certs out/UniversalDownloader.apk | head -20
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -1)
+          test -n "$APKSIGNER" || { echo "apksigner not found"; exit 1; }
+          echo "Using $APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs out/UniversalDownloader.apk
           sha256sum out/UniversalDownloader.apk | tee out/UniversalDownloader.apk.sha256
 
       - name: Upload APK artifact
